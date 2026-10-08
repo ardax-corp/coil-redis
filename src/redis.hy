@@ -6,8 +6,8 @@ use io::{
     close as close_stream,
     read,
     write_from,
-    await_readable,
-    await_writable,
+    wait_readable,
+    wait_writable,
 };
 use io::net::tcp::{connect as tcp_connect};
 use string::{from_bytes, to_bytes, format};
@@ -413,7 +413,7 @@ impl Client {
             match write_from(self.stream, buf, offset) {
                 Result::Ok(n) => {
                     if n == 0 {
-                        match await_writable(self.stream) {
+                        match wait_writable(self.stream) {
                             Result::Ok(_) => 0,
                             Result::Err(e) => raise map_io(e),
                         };
@@ -423,7 +423,7 @@ impl Client {
                     }
                 },
                 Result::Err(IoError::WouldBlock) => {
-                    match await_writable(self.stream) {
+                    match wait_writable(self.stream) {
                         Result::Ok(_) => 0,
                         Result::Err(e) => raise map_io(e),
                     };
@@ -444,7 +444,7 @@ impl Client {
                     Option::None => raise RedisError::Io { message: "eof" },
                     Option::Some(n) => {
                         if n == 0 {
-                            match await_readable(self.stream) {
+                            match wait_readable(self.stream) {
                                 Result::Ok(_) => 0,
                                 Result::Err(e) => raise map_io(e),
                             };
@@ -455,7 +455,7 @@ impl Client {
                     },
                 },
                 Result::Err(IoError::WouldBlock) => {
-                    match await_readable(self.stream) {
+                    match wait_readable(self.stream) {
                         Result::Ok(_) => 0,
                         Result::Err(e) => raise map_io(e),
                     };
