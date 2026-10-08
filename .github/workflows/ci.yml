@@ -21,4 +21,4 @@ jobs:
         uses: ardax-corp/coil-lang/.github/actions/setup-coil@main
 
       - name: Language harness (`coil test`)
-        run: timeout 120s coil test
+        run: timeout 120s coil test --allow-net
