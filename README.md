@@ -37,18 +37,15 @@ Live Redis is optional. Codec tests are byte buffers. `Client::connect` failures
 | Path | Role |
 |------|------|
 | `src/redis.hy` | `Reply`, `RedisError`, codec, `Client` |
-| `coil.toml` | `[package] name = "redis"` so `use redis::{…}` resolves |
+| `coil.toml` | spool manifest (`[package] name = "redis"`); coil does not read it |
 
 ## Consume
 
-Private git URL, sibling checkout, or a git dep plus `coil.lock` pin. See [docs/consume.md](docs/consume.md).
-
-```toml
-[dependencies]
-redis = { git = "https://github.com/ardax-corp/coil-redis.git" }
+```bash
+spool add redis --git https://github.com/ardax-corp/coil-redis.git --rev <commit SHA>
 ```
 
-`{ git }` is the parseable form. The pin is `coil.lock` `rev` + `content_hash`. `io::net::tcp` is a compiler virtual; this package does not need coil-stdlib on `--root`.
+Private repo, no tags yet, so pin a commit. Without spool, pass `--root ../coil-redis/src` to `coil`. Connecting needs `--allow-net`. `io::net::tcp` is a compiler virtual; this package does not need coil-stdlib on `--root`. See [docs/consume.md](docs/consume.md).
 
 ## License
 

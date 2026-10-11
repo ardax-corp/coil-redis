@@ -1,46 +1,26 @@
 # Consuming coil-redis
 
-This package is `redis`. `use redis::{Client, Reply, RedisError, encode_command, decode}` resolves from `src/redis.hy`. RESP2 encode/decode and a TCP `Client` ship here. Not hiredis. Do not add `[ffi] allow` for connect; host grants are CLI-only if a later compiler requires them.
+This package is `redis`. `use redis::{Client, Reply, RedisError, encode_command, decode}` resolves from `src/redis.hy`. RESP2 encode/decode and a TCP `Client` ship here. Not hiredis. Connecting needs `--allow-net` (spool: `[permissions] net = true`). Do not add `[ffi] allow`; this package does not `dload`.
 
-This GitHub repo is **private**. Clone with credentials. Coil-to-Coil deps will be spool-owned once a public `spool` CLI exists. Until then `{ git }` parses and the pin is `coil.lock` `rev` + `content_hash`.
+This GitHub repo is **private**. Clone with credentials.
 
-## Sibling checkout
+## Depend on it
 
-Clone this repo next to your project (and coil-lang). In the consumer `coil.toml`:
+With [spool](https://github.com/ardax-corp/spool) (git needs credentials that can read the repo):
 
-```toml
-[module]
-roots = ["./src", "../coil-redis/src"]
+```bash
+spool add redis --git https://github.com/ardax-corp/coil-redis.git --rev <commit SHA>
 ```
 
-`roots` is what loads `src/redis.hy`. The compiler language path does not follow path deps for discovery; pass `--root ../coil-redis/src` if you are not relying on packaging.
+This repo has no tags, so pin a commit with `--rev`. spool records the dep in `coil.toml`, writes `coil.lock` (`rev` + `content_hash`), links `.spool/deps/redis`, and passes `--root` for it to `coil`.
+
+Without spool, clone this repo next to your project and pass the root yourself. coil reads no `coil.toml` and no `coil.lock`.
+
+```bash
+coil --allow-net --root ../coil-redis/src main.hy
+```
 
 `io::net::tcp` / `io::{read, write_from, close}` are compiler virtuals. coil-stdlib is not required to resolve this package. Echo's `io::sync` helpers live in stdlib; this client inlines blocking loops so a standalone `coil test` works.
-
-## Git dep and coil.lock
-
-`{ git }` is the parseable form. `version` is optional schema, not a tag. `rev` on the dep is stored only. Do not run `spool add`. There is no public spool CLI.
-
-```toml
-[dependencies]
-redis = { git = "https://github.com/ardax-corp/coil-redis.git" }
-
-[module]
-roots = ["./src", "./.spool/deps/redis/src"]
-```
-
-This repo has no tags. The pin is `coil.lock` `rev` + `content_hash`. Omit `tag`. Use sibling checkout until spool materializes `.spool/deps`. The compiler does not read `coil.lock` and does not inject roots.
-
-```
-# spool lockfile v1
-[[package]]
-name = 'redis'
-git = 'https://github.com/ardax-corp/coil-redis.git'
-rev = '<commit SHA>'
-content_hash = '<tree SHA>'
-```
-
-`rev` is the commit. `content_hash` is that commit's git tree (`git rev-parse 'HEAD^{tree}'`). Replace both when you move the pin.
 
 ## Codec
 
