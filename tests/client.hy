@@ -1,4 +1,5 @@
 // Live TCP tests. Skip when Redis is not listening (CI must not hang).
+use tests::assert;
 use redis::{Client, RedisError};
 use string::{to_bytes};
 
@@ -26,15 +27,21 @@ fn try_live() -> int {
 
 test("connect skip or ping") {
     let r = try_live();
-    assert(r == 1 || r == 2, "live redis")?;
+    assert!(r == 1 || r == 2, "live redis");
 }
 
 test("connect failure is RedisError") {
     match Client::connect("127.0.0.1", 1) {
-        Result::Ok(_) => assert(false, "port 1 should fail")?,
+        Result::Ok(_) => {
+            assert!(false, "port 1 should fail");
+        },
         Result::Err(e) => match e {
-            RedisError::Io { message } => assert(len(to_bytes(message)) > 0, "io")?,
-            default => assert(false, "expected Io")?,
+            RedisError::Io { message } => {
+                assert!(len(to_bytes(message)) > 0, "io");
+            },
+            default => {
+                assert!(false, "expected Io");
+            },
         },
     };
 }
