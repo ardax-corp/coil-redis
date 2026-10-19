@@ -141,7 +141,7 @@ fn map_io(IoError e) -> RedisError {
 fn append_str(Vec<byte> out, string s) {
     let b = to_bytes(s);
     let i = 0;
-    while i < len(b) {
+    while i < b.len() {
         out.push(b[i]);
         i = i + 1;
     }
@@ -155,10 +155,10 @@ fn append_crlf(Vec<byte> out) {
 fn append_bulk(Vec<byte> out, string s) {
     let b = to_bytes(s);
     out.push("$" as byte);
-    append_str(out, format("%i", len(b)));
+    append_str(out, format("%i", b.len()));
     append_crlf(out);
     let i = 0;
-    while i < len(b) {
+    while i < b.len() {
         out.push(b[i]);
         i = i + 1;
     }
@@ -169,10 +169,10 @@ fn append_bulk(Vec<byte> out, string s) {
 fn encode_command(Vec<string> args) -> Vec<byte> {
     let out: Vec<byte> = Vec::new();
     out.push("*" as byte);
-    append_str(out, format("%i", len(args)));
+    append_str(out, format("%i", args.len()));
     append_crlf(out);
     let i = 0;
-    while i < len(args) {
+    while i < args.len() {
         append_bulk(out, args[i]);
         i = i + 1;
     }
@@ -180,7 +180,7 @@ fn encode_command(Vec<string> args) -> Vec<byte> {
 }
 
 fn int_from_bytes(Vec<byte> b) -> Result<int, RedisError> {
-    if len(b) == 0 {
+    if b.len() == 0 {
         raise RedisError::Protocol { message: "int" };
     }
     let i = 0;
@@ -188,13 +188,13 @@ fn int_from_bytes(Vec<byte> b) -> Result<int, RedisError> {
     if b[0] == "-" as byte {
         neg = true;
         i = 1;
-        if len(b) == 1 {
+        if b.len() == 1 {
             raise RedisError::Protocol { message: "int" };
         }
     }
     let n = 0;
     let saw = false;
-    while i < len(b) {
+    while i < b.len() {
         let d = (b[i] as int) - ("0" as byte as int);
         if d < 0 {
             raise RedisError::Protocol { message: "int" };
@@ -234,7 +234,7 @@ impl Decoder {
     }
 
     fn add(int tag, int n, string s) -> int {
-        let idx = len(self.tags);
+        let idx = self.tags.len();
         self.tags.push(tag);
         self.ints.push(n);
         self.strs.push(s);
@@ -269,7 +269,7 @@ impl Decoder {
     }
 
     fn at_end() -> bool {
-        return self.i >= len(self.bytes);
+        return self.i >= self.bytes.len();
     }
 
     fn need() -> Result<(), RedisError> {
@@ -408,7 +408,7 @@ impl Client {
 
     fn write_all(Vec<byte> buf) -> Result<(), RedisError> {
         let offset = 0;
-        let total = len(buf);
+        let total = buf.len();
         while offset < total {
             match write_from(self.stream, buf, offset) {
                 Result::Ok(n) => {
@@ -496,7 +496,7 @@ impl Client {
 
     /// Send `args` as one RESP2 command and decode the reply.
     pub fn command(Vec<string> args) -> Result<Reply, RedisError> {
-        if len(args) == 0 {
+        if args.len() == 0 {
             raise RedisError::Protocol { message: "empty command" };
         }
         let payload = encode_command(args);

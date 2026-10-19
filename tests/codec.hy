@@ -11,12 +11,12 @@ fn must_decode(string s) -> Reply {
 }
 
 fn bytes_eq(Vec<byte> a, Vec<byte> b) -> bool {
-    if len(a) != len(b) {
+    if a.len() != b.len() {
         return false;
     }
     let i = 0;
     let ok = true;
-    while ok && i < len(a) {
+    while ok && i < a.len() {
         if a[i] != b[i] {
             ok = false;
         }
@@ -31,7 +31,7 @@ fn is_protocol(Result<Reply, RedisError> r) -> bool {
     return match r {
         Result::Ok(_) => false,
         Result::Err(e) => match e {
-            RedisError::Protocol { message } => len(to_bytes(message)) > 0,
+            RedisError::Protocol { message } => to_bytes(message).len() > 0,
             default => false,
         },
     };
