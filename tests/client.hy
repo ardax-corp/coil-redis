@@ -37,7 +37,7 @@ test("connect failure is RedisError") {
         },
         Result::Err(e) => match e {
             RedisError::Io { message } => {
-                assert!(len(to_bytes(message)) > 0, "io");
+                assert!(to_bytes(message).len() > 0, "io");
             },
             default => {
                 assert!(false, "expected Io");
