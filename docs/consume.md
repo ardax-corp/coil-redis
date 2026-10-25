@@ -54,6 +54,6 @@ let r = c.command(args)?;
 c.close()?;
 ```
 
-`connect` is language TCP (`io::net::tcp::connect`). Connection errors are `RedisError::Io`, not panics. Live tests skip when connect fails so CI does not wait on a Redis server.
+`connect` is language TCP (`io::net::tcp::connect`). Connection errors are `RedisError::Io(IoError)` (the socket error is kept), not panics. Live tests skip when connect fails so CI does not wait on a Redis server.
 
 If a future compiler gates `connect` at typecheck, pass the same CLI grant echo/docs use (`coil test --allow-…`). Do not put grants in `coil.toml`.
