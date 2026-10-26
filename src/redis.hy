@@ -26,6 +26,7 @@ class Reply {
 }
 
 /// Decode, IO, or Redis `-` error. Never panics on protocol or server errors.
+#[derive(Show, Eq)]
 enum RedisError {
     Incomplete,
     Protocol { message: string },
