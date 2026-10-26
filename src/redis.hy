@@ -30,7 +30,8 @@ enum RedisError {
     Incomplete,
     Protocol { message: string },
     Server { message: string },
-    Io { message: string },
+    /// The socket failed, or the server closed it (`AlreadyClosed`).
+    Io(IoError),
     Utf8,
 }
 
@@ -127,15 +128,7 @@ impl Reply {
 }
 
 fn map_io(IoError e) -> RedisError {
-    return match e {
-        IoError::WouldBlock => RedisError::Io { message: "wouldblock" },
-        IoError::NotFound => RedisError::Io { message: "notfound" },
-        IoError::PermissionDenied => RedisError::Io { message: "denied" },
-        IoError::AlreadyClosed => RedisError::Io { message: "closed" },
-        IoError::InvalidInput => RedisError::Io { message: "invalid" },
-        IoError::TimedOut => RedisError::Io { message: "timeout" },
-        default => RedisError::Io { message: "io" },
-    };
+    return RedisError::Io(e);
 }
 
 fn append_str(Vec<byte> out, string s) {
@@ -441,7 +434,7 @@ impl Client {
         while !filled {
             match read(self.stream, buf) {
                 Result::Ok(opt) => match opt {
-                    Option::None => raise RedisError::Io { message: "eof" },
+                    Option::None => raise RedisError::Io(IoError::AlreadyClosed),
                     Option::Some(n) => {
                         if n == 0 {
                             match wait_readable(self.stream) {
