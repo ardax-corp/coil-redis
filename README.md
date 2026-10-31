@@ -36,7 +36,7 @@ Live Redis is optional. Codec tests are byte buffers. `Client::connect` failures
 
 | Path | Role |
 |------|------|
-| `src/redis.hy` | `Reply`, `RedisError`, codec, `Client` |
+| `src/redis.coil` | `Reply`, `RedisError`, codec, `Client` |
 | `coil.toml` | spool manifest (`[package] name = "redis"`); coil does not read it |
 
 ## Consume

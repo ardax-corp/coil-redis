@@ -1,6 +1,6 @@
 # Consuming coil-redis
 
-This package is `redis`. `use redis::{Client, Reply, RedisError, encode_command, decode}` resolves from `src/redis.hy`. RESP2 encode/decode and a TCP `Client` ship here. Not hiredis. Connecting needs `--allow-net` (spool: `[permissions] net = true`). Do not add `[ffi] allow`; this package does not `dload`.
+This package is `redis`. `use redis::{Client, Reply, RedisError, encode_command, decode}` resolves from `src/redis.coil`. RESP2 encode/decode and a TCP `Client` ship here. Not hiredis. Connecting needs `--allow-net` (spool: `[permissions] net = true`). Do not add `[ffi] allow`; this package does not `dload`.
 
 This GitHub repo is **private**. Clone with credentials.
 
@@ -17,7 +17,7 @@ This repo has no tags, so pin a commit with `--rev`. spool records the dep in `c
 Without spool, clone this repo next to your project and pass the root yourself. coil reads no `coil.toml` and no `coil.lock`.
 
 ```bash
-coil --allow-net --root ../coil-redis/src main.hy
+coil --allow-net --root ../coil-redis/src main.coil
 ```
 
 `io::net::tcp` / `io::{read, write_from, close}` are compiler virtuals. coil-stdlib is not required to resolve this package. Echo's `io::sync` helpers live in stdlib; this client inlines blocking loops so a standalone `coil test` works.
