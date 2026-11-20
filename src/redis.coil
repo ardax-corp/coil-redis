@@ -316,7 +316,6 @@ impl Decoder {
         return int_from_bytes(b)?;
     }
 
-    #[max_depth(64)]
     pub fn parse_value() -> Result<int, RedisError> {
         let prefix = self.bump()?;
         if prefix == "+" as byte {
